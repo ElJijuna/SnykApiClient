@@ -1,0 +1,13 @@
+/**
+ * Attributes of a Snyk target resource.
+ */
+export interface SnykTargetAttributes {
+  /** Human-readable display name of the target */
+  display_name: string;
+  /** URL of the target repository or location */
+  url: string;
+  /** ISO 8601 creation timestamp */
+  created: string;
+  /** Whether the target repository is private */
+  is_private: boolean;
+}
