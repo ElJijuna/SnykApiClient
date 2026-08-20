@@ -6,6 +6,4 @@ import type { SnykPaginationParams } from './SnykPaginationParams';
  * `GET /rest/groups`
  */
 export interface SnykGroupsParams extends SnykPaginationParams {
-  /** Filter by group name (exact match) */
-  name?: string;
 }

@@ -12,4 +12,8 @@ export interface SnykOrgsParams extends SnykPaginationParams {
   name?: string;
   /** Group ID to filter orgs belonging to that group */
   group_id?: string;
+  /** Filter personal organizations */
+  is_personal?: boolean;
+  /** Expand the authenticated member role */
+  expand?: readonly 'member_role'[];
 }

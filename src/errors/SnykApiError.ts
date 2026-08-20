@@ -3,7 +3,7 @@
  *
  * @example
  * ```typescript
- * import { SnykApiError } from 'snyk-rest-api-client';
+ * import { SnykApiError } from 'snyk-api-client';
  *
  * try {
  *   await snyk.org('nonexistent-id');
@@ -21,11 +21,14 @@ export class SnykApiError extends Error {
   readonly status: number;
   /** HTTP status text (e.g. `'Not Found'`, `'Unauthorized'`) */
   readonly statusText: string;
+  /** Parsed JSON:API error response, when one was returned */
+  readonly body?: unknown;
 
-  constructor(status: number, statusText: string) {
+  constructor(status: number, statusText: string, body?: unknown) {
     super(`Snyk API error: ${status} ${statusText}`);
     this.name = 'SnykApiError';
     this.status = status;
     this.statusText = statusText;
+    this.body = body;
   }
 }

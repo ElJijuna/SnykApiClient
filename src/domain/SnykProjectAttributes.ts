@@ -26,10 +26,16 @@ export interface SnykProjectAttributes {
   created: string;
   /** Whether the project is read-only */
   read_only: boolean;
+  /** Project settings returned by the current REST contract */
+  settings?: Record<string, unknown>;
+  /** Ecosystem-specific build arguments */
+  build_args?: Record<string, unknown>;
   /** Branch or tag reference used when importing the project */
   target_reference?: string | null;
   /** Manifest file path within the target */
   target_file?: string | null;
+  /** Target runtime, used by some .NET projects */
+  target_runtime?: string | null;
   /** Tags applied to the project */
   tags?: SnykProjectTag[];
 }

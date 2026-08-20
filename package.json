@@ -5,9 +5,7 @@
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
-  "author": {
-    "name": "Ivan"
-  },
+  "author": "pilmee <pilmee@gmail.com> (https://github.com/ElJijuna)",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,7 +18,7 @@
     "!dist/**/*.map"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup src/index.ts --format cjs,esm --dts --sourcemap --clean",
     "docs": "typedoc",
     "test": "jest",
     "test:coverage": "jest --coverage"

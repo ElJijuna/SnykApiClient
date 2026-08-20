@@ -3,15 +3,19 @@ import type { SnykOrg } from '../domain/SnykOrg';
 import type { SnykProject } from '../domain/SnykProject';
 import type { SnykTarget } from '../domain/SnykTarget';
 import type { SnykIssue } from '../domain/SnykIssue';
-import type { SnykMember } from '../domain/SnykMember';
-import type { SnykAuditLog } from '../domain/SnykAuditLog';
+import type { SnykAuditLogSearch } from '../domain/SnykAuditLog';
 import type { SnykResponse } from '../domain/SnykResponse';
 import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
 import type { SnykProjectsParams } from '../domain/SnykProjectsParams';
 import type { SnykTargetsParams } from '../domain/SnykTargetsParams';
 import type { SnykIssuesParams } from '../domain/SnykIssuesParams';
-import type { SnykMembersParams } from '../domain/SnykMembersParams';
 import type { SnykAuditLogsParams } from '../domain/SnykAuditLogsParams';
+import type { SnykIssueParams } from '../domain/SnykIssueParams';
+import type { SnykOrgParams } from '../domain/SnykOrgParams';
+import type { SnykOpenSourceSettings } from '../domain/SnykOpenSourceSettings';
+import type { SnykMembershipsParams } from '../domain/SnykMembershipsParams';
+import type { SnykOrgMembership } from '../domain/SnykMembership';
+import type { QueryParams } from './RequestOptions';
 import { ProjectResource } from './ProjectResource';
 import { PackageResource } from './PackageResource';
 
@@ -28,13 +32,13 @@ import { PackageResource } from './PackageResource';
  * const org = response.data;
  *
  * // List projects
- * const projects = await snyk.org('org-id').projects({ status: 'active' });
+ * const projects = await snyk.org('org-id').projects({ types: ['npm'] });
  *
  * // Get a specific project
  * const project = await snyk.org('org-id').project('proj-id');
  *
  * // List issues
- * const issues = await snyk.org('org-id').issues({ severity: 'critical' });
+ * const issues = await snyk.org('org-id').issues({ effective_severity_level: ['critical'] });
  *
  * // List targets
  * const targets = await snyk.org('org-id').targets();
@@ -42,16 +46,16 @@ import { PackageResource } from './PackageResource';
  * // Get a specific target
  * const target = await snyk.org('org-id').target('target-id');
  *
- * // List members
- * const members = await snyk.org('org-id').members({ role: 'admin' });
+ * // List memberships
+ * const memberships = await snyk.org('org-id').memberships({ role_name: 'org.admin' });
  *
  * // Get audit logs
- * const logs = await snyk.org('org-id').auditLogs({ event: 'org.user.add' });
+ * const logs = await snyk.org('org-id').auditLogs({ events: ['org.user.add'] });
  *
  * // Get package issues
  * const pkgIssues = await snyk.org('org-id')
- *   .package(encodeURIComponent('pkg:npm/lodash@4.17.21'))
- *   .issues({ severity: 'high' });
+ *   .package('pkg:npm/lodash@4.17.21')
+ *   .issues({ limit: 100 });
  * ```
  */
 export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
@@ -83,8 +87,11 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    *
    * @returns A JSON:API response containing the organization resource
    */
-  async get(): Promise<SnykResponse<SnykOrg>> {
-    return this.request<SnykResponse<SnykOrg>>(this.basePath);
+  async get(params?: SnykOrgParams): Promise<SnykResponse<SnykOrg>> {
+    return this.request<SnykResponse<SnykOrg>>(
+      this.basePath,
+      params as unknown as QueryParams,
+    );
   }
 
   // ─── Projects ──────────────────────────────────────────────────────────────
@@ -94,7 +101,7 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    *
    * `GET /rest/orgs/{org_id}/projects`
    *
-   * @param params - Optional filters: `status`, `type`, `target_id`, `target_file`,
+   * @param params - Optional filters: `types`, `origins`, `target_id`, `target_file`,
    *   `target_reference`, `tags`, `business_criticality`, `environment`, `lifecycle`,
    *   `starting_after`, `ending_before`, `limit`, `expand`
    * @returns A JSON:API collection response containing project resources
@@ -102,7 +109,7 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
   async projects(params?: SnykProjectsParams): Promise<SnykCollectionResponse<SnykProject>> {
     return this.request<SnykCollectionResponse<SnykProject>>(
       `${this.basePath}/projects`,
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
     );
   }
 
@@ -131,15 +138,23 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    *
    * `GET /rest/orgs/{org_id}/issues`
    *
-   * @param params - Optional filters: `scan_item_id`, `scan_item_type`, `type`,
-   *   `status`, `severity`, `ignored`, `created_after`, `created_before`,
+   * @param params - Optional filters: `scan_item.id`, `scan_item.type`, `type`,
+   *   `status`, `effective_severity_level`, `ignored`, `created_after`, `created_before`,
    *   `updated_after`, `updated_before`, `starting_after`, `ending_before`, `limit`
    * @returns A JSON:API collection response containing issue resources
    */
   async issues(params?: SnykIssuesParams): Promise<SnykCollectionResponse<SnykIssue>> {
     return this.request<SnykCollectionResponse<SnykIssue>>(
       `${this.basePath}/issues`,
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
+    );
+  }
+
+  /** Fetches one issue in this organization. */
+  async issue(issueId: string, params?: SnykIssueParams): Promise<SnykResponse<SnykIssue>> {
+    return this.request<SnykResponse<SnykIssue>>(
+      `${this.basePath}/issues/${issueId}`,
+      params as unknown as QueryParams,
     );
   }
 
@@ -158,7 +173,7 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
   async targets(params?: SnykTargetsParams): Promise<SnykCollectionResponse<SnykTarget>> {
     return this.request<SnykCollectionResponse<SnykTarget>>(
       `${this.basePath}/targets`,
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
     );
   }
 
@@ -174,6 +189,14 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
     return this.request<SnykResponse<SnykTarget>>(`${this.basePath}/targets/${targetId}`);
   }
 
+  /** Deletes a target and all projects that belong to it. */
+  async deleteTarget(targetId: string): Promise<void> {
+    return this.request<void>(`${this.basePath}/targets/${targetId}`, undefined, {
+      method: 'DELETE',
+      responseType: 'void',
+    });
+  }
+
   // ─── Members ───────────────────────────────────────────────────────────────
 
   /**
@@ -184,11 +207,20 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    * @param params - Optional filters: `role`, `starting_after`, `ending_before`, `limit`
    * @returns A JSON:API collection response containing member resources
    */
-  async members(params?: SnykMembersParams): Promise<SnykCollectionResponse<SnykMember>> {
-    return this.request<SnykCollectionResponse<SnykMember>>(
-      `${this.basePath}/members`,
-      params as Record<string, string | number | boolean>,
+  async memberships(
+    params?: SnykMembershipsParams,
+  ): Promise<SnykCollectionResponse<SnykOrgMembership>> {
+    return this.request<SnykCollectionResponse<SnykOrgMembership>>(
+      `${this.basePath}/memberships`,
+      params as unknown as QueryParams,
     );
+  }
+
+  /** @deprecated Use {@link OrgResource.memberships}. */
+  async members(
+    params?: SnykMembershipsParams,
+  ): Promise<SnykCollectionResponse<SnykOrgMembership>> {
+    return this.memberships(params);
   }
 
   // ─── Audit Logs ────────────────────────────────────────────────────────────
@@ -200,12 +232,19 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    *
    * @param params - Optional filters: `event`, `exclude_event`, `from`, `to`,
    *   `user_id`, `project_id`, `starting_after`, `ending_before`, `limit`
-   * @returns A JSON:API collection response containing audit log entries
+   * @returns A JSON:API response whose `data.items` contains audit log entries
    */
-  async auditLogs(params?: SnykAuditLogsParams): Promise<SnykCollectionResponse<SnykAuditLog>> {
-    return this.request<SnykCollectionResponse<SnykAuditLog>>(
+  async auditLogs(params?: SnykAuditLogsParams): Promise<SnykResponse<SnykAuditLogSearch>> {
+    return this.request<SnykResponse<SnykAuditLogSearch>>(
       `${this.basePath}/audit_logs/search`,
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
+    );
+  }
+
+  /** Gets Snyk Open Source settings for this organization. */
+  async openSourceSettings(): Promise<SnykResponse<SnykOpenSourceSettings>> {
+    return this.request<SnykResponse<SnykOpenSourceSettings>>(
+      `${this.basePath}/settings/opensource`,
     );
   }
 
@@ -217,14 +256,13 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    * The returned resource can be awaited directly to fetch package info,
    * or chained to access package issues.
    *
-   * @param purl - The URL-encoded Package URL (e.g. `encodeURIComponent('pkg:npm/lodash@4.17.21')`)
+   * @param purl - Raw or URL-encoded Package URL (for example `pkg:npm/lodash@4.17.21`)
    * @returns A chainable package resource
    *
    * @example
    * ```typescript
-   * const purl = encodeURIComponent('pkg:npm/lodash@4.17.21');
-   * const pkg    = await snyk.org('org-id').package(purl);
-   * const issues = await snyk.org('org-id').package(purl).issues({ severity: 'critical' });
+   * const purl = 'pkg:npm/lodash@4.17.21';
+   * const issues = await snyk.org('org-id').package(purl).issues({ limit: 100 });
    * ```
    */
   package(purl: string): PackageResource {

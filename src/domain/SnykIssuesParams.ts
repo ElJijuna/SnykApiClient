@@ -9,15 +9,15 @@ import type { SnykIssueStatus } from './SnykIssueStatus';
  */
 export interface SnykIssuesParams extends SnykPaginationParams {
   /** Filter by scan item (project) ID */
-  scan_item_id?: string;
-  /** Filter by scan item type (e.g. `'project'`) */
-  scan_item_type?: string;
-  /** Filter by issue type (e.g. `'vuln'`, `'license'`) */
-  type?: string;
-  /** Filter by workflow status */
-  status?: SnykIssueStatus;
-  /** Filter by severity level */
-  severity?: SnykIssueSeverity;
+  'scan_item.id'?: string;
+  /** Filter by scan item type */
+  'scan_item.type'?: 'project' | 'environment';
+  /** Filter by issue type */
+  type?: 'package_vulnerability' | 'license' | 'cloud' | 'code' | 'custom' | 'config' | 'secrets';
+  /** Filter by one or more workflow statuses */
+  status?: readonly SnykIssueStatus[];
+  /** Filter by one or more effective severity levels */
+  effective_severity_level?: readonly SnykIssueSeverity[];
   /** Filter by ignored state */
   ignored?: boolean;
   /** Filter issues created at or after this ISO 8601 timestamp */
@@ -28,4 +28,6 @@ export interface SnykIssuesParams extends SnykPaginationParams {
   updated_after?: string;
   /** Filter issues updated at or before this ISO 8601 timestamp */
   updated_before?: string;
+  /** Include Snyk Code data flows where available */
+  include_code_flows?: boolean;
 }

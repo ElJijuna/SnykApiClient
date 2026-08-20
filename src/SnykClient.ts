@@ -3,6 +3,12 @@ import { SnykApiError } from './errors/SnykApiError';
 import { OrgResource } from './resources/OrgResource';
 import { GroupResource } from './resources/GroupResource';
 import type { RequestFn } from './resources/RequestFn';
+import type {
+  QueryParams,
+  QueryValue,
+  RequestOptions,
+  SnykHttpMethod,
+} from './resources/RequestOptions';
 import type { SnykOrg } from './domain/SnykOrg';
 import type { SnykGroup } from './domain/SnykGroup';
 import type { SnykCollectionResponse } from './domain/SnykCollectionResponse';
@@ -16,7 +22,7 @@ export interface RequestEvent {
   /** Full URL that was requested */
   url: string;
   /** HTTP method used */
-  method: 'GET';
+  method: SnykHttpMethod;
   /** Timestamp when the request started */
   startedAt: Date;
   /** Timestamp when the request finished (success or error) */
@@ -71,29 +77,29 @@ export interface SnykClientOptions {
  * const org = await snyk.org('org-id');
  *
  * // List projects in an org
- * const projects = await snyk.org('org-id').projects({ status: 'active' });
+ * const projects = await snyk.org('org-id').projects({ types: ['npm'] });
  *
  * // Get a project
  * const project = await snyk.org('org-id').project('proj-id');
  *
  * // List critical issues in an org
- * const issues = await snyk.org('org-id').issues({ severity: 'critical' });
+ * const issues = await snyk.org('org-id').issues({ effective_severity_level: ['critical'] });
  *
  * // List targets
  * const targets = await snyk.org('org-id').targets();
  *
- * // List members
- * const members = await snyk.org('org-id').members({ role: 'admin' });
+ * // List memberships
+ * const memberships = await snyk.org('org-id').memberships({ role_name: 'org.admin' });
  *
  * // Get package issues
- * const purl = encodeURIComponent('pkg:npm/lodash@4.17.21');
+ * const purl = 'pkg:npm/lodash@4.17.21';
  * const pkgIssues = await snyk.org('org-id').package(purl).issues();
  *
  * // Get group orgs
  * const groupOrgs = await snyk.group('group-id').orgs();
  *
  * // Get group audit logs
- * const logs = await snyk.group('group-id').auditLogs({ event: 'org.user.add' });
+ * const logs = await snyk.group('group-id').auditLogs({ events: ['org.user.add'] });
  * ```
  */
 export class SnykClient {
@@ -152,23 +158,33 @@ export class SnykClient {
    */
   private async request<T>(
     path: string,
-    params?: Record<string, string | number | boolean>,
+    params?: QueryParams,
+    options: RequestOptions = {},
   ): Promise<T> {
     const base = `${this.security.getApiUrl()}/${this.apiPath}${path}`;
     const allParams = { version: this.version, ...params };
     const url = buildUrl(base, allParams);
+    const method = options.method ?? 'GET';
     const startedAt = new Date();
     let statusCode: number | undefined;
     try {
-      const response = await fetch(url, { headers: this.security.getHeaders() });
+      const response = await fetch(url, {
+        method,
+        headers: this.security.getHeaders(options.accept),
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      });
       statusCode = response.status;
       if (!response.ok) {
-        throw new SnykApiError(response.status, response.statusText);
+        throw new SnykApiError(
+          response.status,
+          response.statusText,
+          await readErrorBody(response),
+        );
       }
-      const data = await response.json() as T;
+      const data = await readResponse<T>(response, options.responseType);
       this.emit('request', {
         url,
-        method: 'GET',
+        method,
         startedAt,
         finishedAt: new Date(),
         durationMs: Date.now() - startedAt.getTime(),
@@ -179,7 +195,7 @@ export class SnykClient {
       const finishedAt = new Date();
       this.emit('request', {
         url,
-        method: 'GET',
+        method,
         startedAt,
         finishedAt,
         durationMs: finishedAt.getTime() - startedAt.getTime(),
@@ -209,7 +225,7 @@ export class SnykClient {
   async orgs(params?: SnykOrgsParams): Promise<SnykCollectionResponse<SnykOrg>> {
     return this.request<SnykCollectionResponse<SnykOrg>>(
       '/orgs',
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
     );
   }
 
@@ -225,15 +241,16 @@ export class SnykClient {
    * @example
    * ```typescript
    * const response  = await snyk.org('org-id');
-   * const projects  = await snyk.org('org-id').projects({ status: 'active' });
-   * const issues    = await snyk.org('org-id').issues({ severity: 'high' });
+   * const projects  = await snyk.org('org-id').projects({ types: ['npm'] });
+   * const issues    = await snyk.org('org-id').issues({ effective_severity_level: ['high'] });
    * ```
    */
   org(orgId: string): OrgResource {
     const requestFn: RequestFn = <T>(
       path: string,
-      params?: Record<string, string | number | boolean>,
-    ) => this.request<T>(path, params);
+      params?: QueryParams,
+      options?: RequestOptions,
+    ) => this.request<T>(path, params, options);
     return new OrgResource(requestFn, orgId);
   }
 
@@ -256,7 +273,7 @@ export class SnykClient {
   async groups(params?: SnykGroupsParams): Promise<SnykCollectionResponse<SnykGroup>> {
     return this.request<SnykCollectionResponse<SnykGroup>>(
       '/groups',
-      params as Record<string, string | number | boolean>,
+      params as unknown as QueryParams,
     );
   }
 
@@ -273,14 +290,15 @@ export class SnykClient {
    * ```typescript
    * const response = await snyk.group('group-id');
    * const orgs     = await snyk.group('group-id').orgs();
-   * const logs     = await snyk.group('group-id').auditLogs({ event: 'org.user.add' });
+   * const logs     = await snyk.group('group-id').auditLogs({ events: ['org.user.add'] });
    * ```
    */
   group(groupId: string): GroupResource {
     const requestFn: RequestFn = <T>(
       path: string,
-      params?: Record<string, string | number | boolean>,
-    ) => this.request<T>(path, params);
+      params?: QueryParams,
+      options?: RequestOptions,
+    ) => this.request<T>(path, params, options);
     return new GroupResource(requestFn, groupId);
   }
 }
@@ -289,10 +307,43 @@ export class SnykClient {
  * Appends query parameters to a URL string, skipping `undefined` values.
  * @internal
  */
-function buildUrl(base: string, params?: Record<string, string | number | boolean>): string {
+function buildUrl(base: string, params?: QueryParams): string {
   if (!params) return base;
-  const entries = Object.entries(params).filter(([, v]) => v !== undefined);
-  if (entries.length === 0) return base;
-  const search = new URLSearchParams(entries.map(([k, v]) => [k, String(v)]));
-  return `${base}?${search.toString()}`;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    appendQueryValue(search, key, value);
+  }
+  const query = search.toString();
+  if (!query) return base;
+  return `${base}?${query}`;
+}
+
+function appendQueryValue(search: URLSearchParams, key: string, value: QueryValue): void {
+  if (value === undefined) return;
+  if (Array.isArray(value)) {
+    for (const item of value) search.append(key, String(item));
+    return;
+  }
+  search.append(key, String(value));
+}
+
+async function readResponse<T>(
+  response: Response,
+  responseType: RequestOptions['responseType'] = 'json',
+): Promise<T> {
+  if (responseType === 'void' || response.status === 204) return undefined as T;
+  if (responseType === 'text') return await response.text() as T;
+  return await response.json() as T;
+}
+
+async function readErrorBody(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    try {
+      return await response.text();
+    } catch {
+      return undefined;
+    }
+  }
 }

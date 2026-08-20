@@ -7,5 +7,8 @@ export interface SnykAuditLogAttributes {
   /** Event name (e.g. `'org.user.add'`, `'project.delete'`) */
   event: string;
   /** Additional event payload */
-  content: Record<string, unknown>;
+  content?: Record<string, unknown>;
+  group_id?: string;
+  org_id?: string;
+  project_id?: string;
 }

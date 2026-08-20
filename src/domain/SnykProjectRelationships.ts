@@ -7,5 +7,9 @@ export interface SnykProjectRelationships {
   /** The target this project belongs to */
   target?: { data: SnykResourceRef };
   /** The organization this project belongs to */
-  org?: { data: SnykResourceRef };
+  organization?: { data: SnykResourceRef };
+  /** User who imported the project */
+  importer?: { data: SnykResourceRef };
+  /** Project owner */
+  owner?: { data: SnykResourceRef };
 }

@@ -1,6 +1,17 @@
 import type { RequestFn } from './RequestFn';
 import type { SnykProject } from '../domain/SnykProject';
 import type { SnykResponse } from '../domain/SnykResponse';
+import type { SnykProjectParams } from '../domain/SnykProjectParams';
+import type {
+  SnykProjectUpdate,
+  SnykProjectUpdateParams,
+} from '../domain/SnykProjectUpdate';
+import type {
+  SnykSbomDocument,
+  SnykSbomParams,
+  SnykSbomXmlFormat,
+} from '../domain/SnykSbom';
+import type { QueryParams } from './RequestOptions';
 
 /**
  * Represents a Snyk project resource with chainable async methods.
@@ -23,7 +34,7 @@ export class ProjectResource implements PromiseLike<SnykResponse<SnykProject>> {
   constructor(
     private readonly request: RequestFn,
     orgId: string,
-    projectId: string,
+    private readonly projectId: string,
   ) {
     this.basePath = `/orgs/${orgId}/projects/${projectId}`;
   }
@@ -46,7 +57,63 @@ export class ProjectResource implements PromiseLike<SnykResponse<SnykProject>> {
    *
    * @returns A JSON:API response containing the project resource
    */
-  async get(): Promise<SnykResponse<SnykProject>> {
-    return this.request<SnykResponse<SnykProject>>(this.basePath);
+  async get(params?: SnykProjectParams): Promise<SnykResponse<SnykProject>> {
+    return this.request<SnykResponse<SnykProject>>(
+      this.basePath,
+      params as unknown as QueryParams,
+    );
+  }
+
+  /** Updates mutable project attributes and owner. */
+  async update(
+    update: SnykProjectUpdate,
+    params?: SnykProjectUpdateParams,
+  ): Promise<SnykResponse<SnykProject>> {
+    return this.request<SnykResponse<SnykProject>>(
+      this.basePath,
+      params as unknown as QueryParams,
+      {
+        method: 'PATCH',
+        body: {
+          data: {
+            type: 'project',
+            id: this.projectId,
+            attributes: update.attributes,
+            relationships: {
+              owner: {
+                data: {
+                  type: 'user',
+                  id: update.ownerId,
+                },
+              },
+            },
+          },
+        },
+      },
+    );
+  }
+
+  /** Deletes this project. */
+  async delete(): Promise<void> {
+    return this.request<void>(this.basePath, undefined, {
+      method: 'DELETE',
+      responseType: 'void',
+    });
+  }
+
+  /** Returns the latest SBOM for this project as JSON. */
+  async sbom(params?: SnykSbomParams & { format?: Exclude<SnykSbomParams['format'], SnykSbomXmlFormat> }): Promise<SnykSbomDocument>;
+  /** Returns the latest SBOM for this project as XML text. */
+  async sbom(params: SnykSbomParams & { format: SnykSbomXmlFormat }): Promise<string>;
+  async sbom(params: SnykSbomParams = {}): Promise<SnykSbomDocument | string> {
+    const isXml = params.format?.endsWith('+xml') ?? false;
+    return this.request<SnykSbomDocument | string>(
+      `${this.basePath}/sbom`,
+      params as unknown as QueryParams,
+      {
+        responseType: isXml ? 'text' : 'json',
+        accept: isXml ? 'application/vnd.cyclonedx+xml' : 'application/json',
+      },
+    );
   }
 }

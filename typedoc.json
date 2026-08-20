@@ -8,6 +8,6 @@
   "excludeProtected": true,
   "navigationLinks": {
     "GitHub": "https://github.com/ElJijuna/SnykApiClient",
-    "npm": "https://www.npmjs.com/package/snyk-rest-api-client"
+    "npm": "https://www.npmjs.com/package/snyk-api-client"
   }
 }

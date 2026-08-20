@@ -55,11 +55,11 @@ export class Security {
    *
    * @returns An object containing `Authorization`, `Content-Type`, and `Accept` headers
    */
-  getHeaders(): Record<string, string> {
+  getHeaders(accept = 'application/vnd.api+json'): Record<string, string> {
     return {
       Authorization: this.authorizationHeader,
       'Content-Type': 'application/vnd.api+json',
-      Accept: 'application/vnd.api+json',
+      Accept: accept,
     };
   }
 }
