@@ -1,16 +1,16 @@
-import type { RequestFn } from './RequestFn';
-import type { SnykGroup } from '../domain/SnykGroup';
-import type { SnykOrg } from '../domain/SnykOrg';
 import type { SnykAuditLogSearch } from '../domain/SnykAuditLog';
-import type { SnykResponse } from '../domain/SnykResponse';
-import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
-import type { SnykGroupOrgsParams } from '../domain/SnykGroupOrgsParams';
 import type { SnykAuditLogsParams } from '../domain/SnykAuditLogsParams';
-import type { SnykIssuesParams } from '../domain/SnykIssuesParams';
-import type { SnykIssueParams } from '../domain/SnykIssueParams';
+import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
+import type { SnykGroup } from '../domain/SnykGroup';
+import type { SnykGroupOrgsParams } from '../domain/SnykGroupOrgsParams';
 import type { SnykIssue } from '../domain/SnykIssue';
+import type { SnykIssueParams } from '../domain/SnykIssueParams';
+import type { SnykIssuesParams } from '../domain/SnykIssuesParams';
 import type { SnykGroupMembership } from '../domain/SnykMembership';
 import type { SnykGroupMembershipsParams } from '../domain/SnykMembershipsParams';
+import type { SnykOrg } from '../domain/SnykOrg';
+import type { SnykResponse } from '../domain/SnykResponse';
+import type { RequestFn } from './RequestFn';
 import type { QueryParams } from './RequestOptions';
 
 /**

@@ -1,6 +1,6 @@
-import type { SnykPaginationParams } from './SnykPaginationParams';
 import type { SnykIssueSeverity } from './SnykIssueSeverity';
 import type { SnykIssueStatus } from './SnykIssueStatus';
+import type { SnykPaginationParams } from './SnykPaginationParams';
 
 /**
  * Query parameters for listing issues within an organization.

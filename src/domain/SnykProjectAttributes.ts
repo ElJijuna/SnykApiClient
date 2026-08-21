@@ -1,7 +1,7 @@
-import type { SnykProjectStatus } from './SnykProjectStatus';
 import type { SnykProjectBusinessCriticality } from './SnykProjectBusinessCriticality';
-import type { SnykProjectLifecycle } from './SnykProjectLifecycle';
 import type { SnykProjectEnvironment } from './SnykProjectEnvironment';
+import type { SnykProjectLifecycle } from './SnykProjectLifecycle';
+import type { SnykProjectStatus } from './SnykProjectStatus';
 import type { SnykProjectTag } from './SnykProjectTag';
 
 /**

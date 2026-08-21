@@ -1,7 +1,7 @@
 import type { SnykPaginationParams } from './SnykPaginationParams';
 import type { SnykProjectBusinessCriticality } from './SnykProjectBusinessCriticality';
-import type { SnykProjectLifecycle } from './SnykProjectLifecycle';
 import type { SnykProjectEnvironment } from './SnykProjectEnvironment';
+import type { SnykProjectLifecycle } from './SnykProjectLifecycle';
 
 /**
  * Query parameters for listing projects within an organization.

@@ -1,6 +1,6 @@
+import type { SnykJsonApi } from './SnykJsonApi';
 import type { SnykLinks } from './SnykLinks';
 import type { SnykMeta } from './SnykMeta';
-import type { SnykJsonApi } from './SnykJsonApi';
 
 /**
  * Collection JSON:API response envelope.

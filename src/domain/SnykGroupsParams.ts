@@ -5,5 +5,4 @@ import type { SnykPaginationParams } from './SnykPaginationParams';
  *
  * `GET /rest/groups`
  */
-export interface SnykGroupsParams extends SnykPaginationParams {
-}
+export interface SnykGroupsParams extends SnykPaginationParams {}

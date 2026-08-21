@@ -4,10 +4,7 @@ export type SnykSbomJsonFormat =
   | 'cyclonedx1.4+json'
   | 'spdx2.3+json';
 
-export type SnykSbomXmlFormat =
-  | 'cyclonedx1.6+xml'
-  | 'cyclonedx1.5+xml'
-  | 'cyclonedx1.4+xml';
+export type SnykSbomXmlFormat = 'cyclonedx1.6+xml' | 'cyclonedx1.5+xml' | 'cyclonedx1.4+xml';
 
 export type SnykSbomFormat = SnykSbomJsonFormat | SnykSbomXmlFormat;
 

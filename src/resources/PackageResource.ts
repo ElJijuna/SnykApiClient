@@ -1,7 +1,7 @@
-import type { RequestFn } from './RequestFn';
-import type { SnykIssue } from '../domain/SnykIssue';
 import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
+import type { SnykIssue } from '../domain/SnykIssue';
 import type { SnykPackageIssuesParams } from '../domain/SnykPackageIssuesParams';
+import type { RequestFn } from './RequestFn';
 import type { QueryParams } from './RequestOptions';
 
 /**

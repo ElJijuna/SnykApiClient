@@ -1,5 +1,5 @@
-import type { SnykPaginationParams } from './SnykPaginationParams';
 import type { SnykMemberRole } from './SnykMemberRole';
+import type { SnykPaginationParams } from './SnykPaginationParams';
 
 /**
  * Query parameters for listing members within an organization.

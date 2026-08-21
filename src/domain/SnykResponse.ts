@@ -1,5 +1,5 @@
-import type { SnykLinks } from './SnykLinks';
 import type { SnykJsonApi } from './SnykJsonApi';
+import type { SnykLinks } from './SnykLinks';
 
 /**
  * Single-resource JSON:API response envelope.

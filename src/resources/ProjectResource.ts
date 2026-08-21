@@ -1,16 +1,9 @@
-import type { RequestFn } from './RequestFn';
 import type { SnykProject } from '../domain/SnykProject';
-import type { SnykResponse } from '../domain/SnykResponse';
 import type { SnykProjectParams } from '../domain/SnykProjectParams';
-import type {
-  SnykProjectUpdate,
-  SnykProjectUpdateParams,
-} from '../domain/SnykProjectUpdate';
-import type {
-  SnykSbomDocument,
-  SnykSbomParams,
-  SnykSbomXmlFormat,
-} from '../domain/SnykSbom';
+import type { SnykProjectUpdate, SnykProjectUpdateParams } from '../domain/SnykProjectUpdate';
+import type { SnykResponse } from '../domain/SnykResponse';
+import type { SnykSbomDocument, SnykSbomParams, SnykSbomXmlFormat } from '../domain/SnykSbom';
+import type { RequestFn } from './RequestFn';
 import type { QueryParams } from './RequestOptions';
 
 /**
@@ -58,10 +51,7 @@ export class ProjectResource implements PromiseLike<SnykResponse<SnykProject>> {
    * @returns A JSON:API response containing the project resource
    */
   async get(params?: SnykProjectParams): Promise<SnykResponse<SnykProject>> {
-    return this.request<SnykResponse<SnykProject>>(
-      this.basePath,
-      params as unknown as QueryParams,
-    );
+    return this.request<SnykResponse<SnykProject>>(this.basePath, params as unknown as QueryParams);
   }
 
   /** Updates mutable project attributes and owner. */
@@ -102,11 +92,14 @@ export class ProjectResource implements PromiseLike<SnykResponse<SnykProject>> {
   }
 
   /** Returns the latest SBOM for this project as JSON. */
-  async sbom(params?: SnykSbomParams & { format?: Exclude<SnykSbomParams['format'], SnykSbomXmlFormat> }): Promise<SnykSbomDocument>;
+  async sbom(
+    params?: SnykSbomParams & { format?: Exclude<SnykSbomParams['format'], SnykSbomXmlFormat> },
+  ): Promise<SnykSbomDocument>;
   /** Returns the latest SBOM for this project as XML text. */
   async sbom(params: SnykSbomParams & { format: SnykSbomXmlFormat }): Promise<string>;
   async sbom(params: SnykSbomParams = {}): Promise<SnykSbomDocument | string> {
     const isXml = params.format?.endsWith('+xml') ?? false;
+
     return this.request<SnykSbomDocument | string>(
       `${this.basePath}/sbom`,
       params as unknown as QueryParams,

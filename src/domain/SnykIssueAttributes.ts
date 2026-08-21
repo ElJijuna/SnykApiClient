@@ -1,7 +1,7 @@
+import type { SnykIssueCoordinate } from './SnykIssueCoordinate';
+import type { SnykIssueProblem } from './SnykIssueProblem';
 import type { SnykIssueSeverity } from './SnykIssueSeverity';
 import type { SnykIssueStatus } from './SnykIssueStatus';
-import type { SnykIssueProblem } from './SnykIssueProblem';
-import type { SnykIssueCoordinate } from './SnykIssueCoordinate';
 
 /**
  * Attributes of a Snyk issue resource.

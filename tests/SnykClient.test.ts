@@ -1,20 +1,20 @@
-import { SnykClient } from '../src/SnykClient';
-import { SnykApiError } from '../src/errors/SnykApiError';
-import type { SnykOrg } from '../src/domain/SnykOrg';
-import type { SnykOrgAttributes } from '../src/domain/SnykOrgAttributes';
+import type { SnykAuditLog } from '../src/domain/SnykAuditLog';
+import type { SnykAuditLogAttributes } from '../src/domain/SnykAuditLogAttributes';
+import type { SnykCollectionResponse } from '../src/domain/SnykCollectionResponse';
 import type { SnykGroup } from '../src/domain/SnykGroup';
 import type { SnykGroupAttributes } from '../src/domain/SnykGroupAttributes';
-import type { SnykProject } from '../src/domain/SnykProject';
-import type { SnykProjectAttributes } from '../src/domain/SnykProjectAttributes';
-import type { SnykTarget } from '../src/domain/SnykTarget';
-import type { SnykTargetAttributes } from '../src/domain/SnykTargetAttributes';
 import type { SnykIssue } from '../src/domain/SnykIssue';
 import type { SnykIssueAttributes } from '../src/domain/SnykIssueAttributes';
 import type { SnykGroupMembership, SnykOrgMembership } from '../src/domain/SnykMembership';
-import type { SnykAuditLog } from '../src/domain/SnykAuditLog';
-import type { SnykAuditLogAttributes } from '../src/domain/SnykAuditLogAttributes';
+import type { SnykOrg } from '../src/domain/SnykOrg';
+import type { SnykOrgAttributes } from '../src/domain/SnykOrgAttributes';
+import type { SnykProject } from '../src/domain/SnykProject';
+import type { SnykProjectAttributes } from '../src/domain/SnykProjectAttributes';
 import type { SnykResponse } from '../src/domain/SnykResponse';
-import type { SnykCollectionResponse } from '../src/domain/SnykCollectionResponse';
+import type { SnykTarget } from '../src/domain/SnykTarget';
+import type { SnykTargetAttributes } from '../src/domain/SnykTargetAttributes';
+import { SnykApiError } from '../src/errors/SnykApiError';
+import { SnykClient } from '../src/SnykClient';
 
 const API_URL = 'https://api.snyk.io';
 const BASE = `${API_URL}/rest`;
@@ -22,34 +22,28 @@ const TOKEN = 'my-snyk-token';
 const VERSION = '2024-10-15';
 const ORG_ID = 'org-uuid-123';
 const GROUP_ID = 'group-uuid-456';
-
 // ─── Mock fixtures ────────────────────────────────────────────────────────────
-
 const mockOrgAttributes: SnykOrgAttributes = {
   name: 'My Org',
   slug: 'my-org',
   is_personal: false,
   created_at: '2023-01-01T00:00:00.000Z',
 };
-
 const mockOrg: SnykOrg = {
   type: 'org',
   id: ORG_ID,
   attributes: mockOrgAttributes,
 };
-
 const mockGroupAttributes: SnykGroupAttributes = {
   name: 'My Group',
   created_at: '2023-01-01T00:00:00.000Z',
   updated_at: '2023-01-01T00:00:00.000Z',
 };
-
 const mockGroup: SnykGroup = {
   type: 'group',
   id: GROUP_ID,
   attributes: mockGroupAttributes,
 };
-
 const mockProjectAttributes: SnykProjectAttributes = {
   name: 'my-project',
   type: 'npm',
@@ -61,26 +55,22 @@ const mockProjectAttributes: SnykProjectAttributes = {
   created: '2023-06-01T00:00:00.000Z',
   read_only: false,
 };
-
 const mockProject: SnykProject = {
   type: 'project',
   id: 'proj-uuid-789',
   attributes: mockProjectAttributes,
 };
-
 const mockTargetAttributes: SnykTargetAttributes = {
   display_name: 'my-org/my-repo',
   url: 'https://github.com/my-org/my-repo',
   created_at: '2023-06-01T00:00:00.000Z',
   is_private: false,
 };
-
 const mockTarget: SnykTarget = {
   type: 'target',
   id: 'target-uuid-001',
   attributes: mockTargetAttributes,
 };
-
 const mockIssueAttributes: SnykIssueAttributes = {
   title: 'Prototype Pollution',
   status: 'open',
@@ -91,13 +81,11 @@ const mockIssueAttributes: SnykIssueAttributes = {
   updated_at: '2023-06-15T00:00:00.000Z',
   problems: [{ type: 'vulnerability', id: 'SNYK-JS-LODASH-567746', source: 'snyk' }],
 };
-
 const mockIssue: SnykIssue = {
   type: 'issue',
   id: 'issue-uuid-aaa',
   attributes: mockIssueAttributes,
 };
-
 const mockOrgMembership: SnykOrgMembership = {
   type: 'org_memberships',
   id: 'membership-uuid-bbb',
@@ -108,7 +96,6 @@ const mockOrgMembership: SnykOrgMembership = {
     user: { data: { type: 'user', id: 'user-uuid' } },
   },
 };
-
 const mockGroupMembership: SnykGroupMembership = {
   type: 'group_membership',
   id: 'group-membership-uuid',
@@ -119,13 +106,11 @@ const mockGroupMembership: SnykGroupMembership = {
     user: { data: { type: 'user', id: 'user-uuid' } },
   },
 };
-
 const mockAuditLogAttributes: SnykAuditLogAttributes = {
   created: '2023-06-20T10:00:00.000Z',
   event: 'org.user.add',
   content: { userId: 'user-uuid-ccc' },
 };
-
 const mockAuditLog: SnykAuditLog = {
   ...mockAuditLogAttributes,
 };
@@ -218,6 +203,7 @@ describe('SnykClient', () => {
 
     it('accepts a custom version', async () => {
       const customClient = new SnykClient({ token: TOKEN, version: '2025-01-01' });
+
       mockOk(collectionOf(mockOrg));
       await customClient.orgs();
       expect(calledUrl()).toContain('version=2025-01-01');
@@ -225,6 +211,7 @@ describe('SnykClient', () => {
 
     it('accepts a custom apiPath', async () => {
       const customClient = new SnykClient({ token: TOKEN, apiPath: 'v1' });
+
       mockOk(collectionOf(mockOrg));
       await customClient.orgs();
       expect(calledUrl()).toContain('https://api.snyk.io/v1/orgs');
@@ -234,14 +221,16 @@ describe('SnykClient', () => {
       mockOk(collectionOf(mockOrg));
       await client.orgs();
       const headers = fetchMock.mock.calls[0][1]?.headers as Record<string, string>;
-      expect(headers['Authorization']).toBe(`token ${TOKEN}`);
+
+      expect(headers.Authorization).toBe(`token ${TOKEN}`);
     });
 
     it('sends JSON:API Accept header', async () => {
       mockOk(collectionOf(mockOrg));
       await client.orgs();
       const headers = fetchMock.mock.calls[0][1]?.headers as Record<string, string>;
-      expect(headers['Accept']).toBe('application/vnd.api+json');
+
+      expect(headers.Accept).toBe('application/vnd.api+json');
     });
   });
 
@@ -251,6 +240,7 @@ describe('SnykClient', () => {
     it('emits a request event on success', async () => {
       mockOk(collectionOf(mockOrg));
       const events: unknown[] = [];
+
       client.on('request', (e) => events.push(e));
       await client.orgs();
       expect(events).toHaveLength(1);
@@ -260,6 +250,7 @@ describe('SnykClient', () => {
     it('emits a request event with error on failure', async () => {
       mockError(401, 'Unauthorized');
       const events: unknown[] = [];
+
       client.on('request', (e) => events.push(e));
       await expect(client.orgs()).rejects.toThrow(SnykApiError);
       expect((events[0] as { error: Error }).error).toBeInstanceOf(SnykApiError);
@@ -267,6 +258,7 @@ describe('SnykClient', () => {
 
     it('returns this for chaining', () => {
       const result = client.on('request', () => undefined);
+
       expect(result).toBe(client);
     });
   });
@@ -281,6 +273,7 @@ describe('SnykClient', () => {
 
     it('throws SnykApiError with correct status and statusText', async () => {
       mockError(403, 'Forbidden');
+
       try {
         await client.org(ORG_ID).get();
       } catch (err) {
@@ -299,6 +292,7 @@ describe('SnykClient', () => {
     it('calls GET /rest/orgs with version param', async () => {
       mockOk(collectionOf(mockOrg));
       const result = await client.orgs();
+
       expect(calledUrl()).toContain(`${BASE}/orgs`);
       expect(calledUrl()).toContain(`version=${VERSION}`);
       expect(result.data).toHaveLength(1);
@@ -308,6 +302,7 @@ describe('SnykClient', () => {
       mockOk(collectionOf(mockOrg));
       await client.orgs({ slug: 'my-org', limit: 5 });
       const url = calledUrl();
+
       expect(url).toContain('slug=my-org');
       expect(url).toContain('limit=5');
     });
@@ -319,6 +314,7 @@ describe('SnykClient', () => {
     it('awaits directly to get the org', async () => {
       mockOk(singleOf(mockOrg));
       const response = await client.org(ORG_ID);
+
       expect(calledUrl()).toContain(`${BASE}/orgs/${ORG_ID}`);
       expect(response.data.id).toBe(ORG_ID);
     });
@@ -326,6 +322,7 @@ describe('SnykClient', () => {
     it('calls get() explicitly', async () => {
       mockOk(singleOf(mockOrg));
       const response = await client.org(ORG_ID).get();
+
       expect(response.data.attributes.name).toBe('My Org');
     });
 
@@ -333,6 +330,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/projects', async () => {
         mockOk(collectionOf(mockProject));
         const result = await client.org(ORG_ID).projects();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/projects`);
         expect(result.data).toHaveLength(1);
       });
@@ -341,6 +339,7 @@ describe('SnykClient', () => {
         mockOk(collectionOf(mockProject));
         await client.org(ORG_ID).projects({ types: ['npm', 'maven'] });
         const url = new URL(calledUrl());
+
         expect(url.searchParams.getAll('types')).toEqual(['npm', 'maven']);
       });
     });
@@ -349,6 +348,7 @@ describe('SnykClient', () => {
       it('awaits directly to get a project', async () => {
         mockOk(singleOf(mockProject));
         const response = await client.org(ORG_ID).project('proj-uuid-789');
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/projects/proj-uuid-789`);
         expect(response.data.id).toBe('proj-uuid-789');
       });
@@ -363,10 +363,13 @@ describe('SnykClient', () => {
 
       it('updates a project with a JSON:API PATCH body', async () => {
         mockOk(singleOf(mockProject));
-        await client.org(ORG_ID).project('proj-uuid-789').update({
-          attributes: { test_frequency: 'weekly', tags: [{ key: 'team', value: 'platform' }] },
-          ownerId: 'user-uuid',
-        });
+        await client
+          .org(ORG_ID)
+          .project('proj-uuid-789')
+          .update({
+            attributes: { test_frequency: 'weekly', tags: [{ key: 'team', value: 'platform' }] },
+            ownerId: 'user-uuid',
+          });
 
         expect(calledInit().method).toBe('PATCH');
         expect(JSON.parse(calledInit().body as string)).toEqual({
@@ -390,10 +393,14 @@ describe('SnykClient', () => {
 
       it('returns JSON SBOM documents', async () => {
         mockOk({ bomFormat: 'CycloneDX' });
-        const sbom = await client.org(ORG_ID).project('proj-uuid-789').sbom({
-          format: 'cyclonedx1.6+json',
-          exclude: ['licenses'],
-        });
+        const sbom = await client
+          .org(ORG_ID)
+          .project('proj-uuid-789')
+          .sbom({
+            format: 'cyclonedx1.6+json',
+            exclude: ['licenses'],
+          });
+
         expect(sbom.bomFormat).toBe('CycloneDX');
         expect(new URL(calledUrl()).searchParams.getAll('exclude')).toEqual(['licenses']);
       });
@@ -403,6 +410,7 @@ describe('SnykClient', () => {
         const sbom = await client.org(ORG_ID).project('proj-uuid-789').sbom({
           format: 'cyclonedx1.6+xml',
         });
+
         expect(sbom).toBe('<bom />');
         expect((calledInit().headers as Record<string, string>).Accept).toBe(
           'application/vnd.cyclonedx+xml',
@@ -414,6 +422,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/issues', async () => {
         mockOk(collectionOf(mockIssue));
         const result = await client.org(ORG_ID).issues();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/issues`);
         expect(result.data).toHaveLength(1);
       });
@@ -425,6 +434,7 @@ describe('SnykClient', () => {
           status: ['open'],
         });
         const url = new URL(calledUrl());
+
         expect(url.searchParams.getAll('effective_severity_level')).toEqual(['critical', 'high']);
         expect(url.searchParams.getAll('status')).toEqual(['open']);
       });
@@ -434,6 +444,7 @@ describe('SnykClient', () => {
         const result = await client.org(ORG_ID).issue('issue-uuid-aaa', {
           include_code_flows: true,
         });
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/issues/issue-uuid-aaa`);
         expect(calledUrl()).toContain('include_code_flows=true');
         expect(result.data.id).toBe('issue-uuid-aaa');
@@ -444,6 +455,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/targets', async () => {
         mockOk(collectionOf(mockTarget));
         const result = await client.org(ORG_ID).targets();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/targets`);
         expect(result.data).toHaveLength(1);
       });
@@ -452,6 +464,7 @@ describe('SnykClient', () => {
         mockOk(collectionOf(mockTarget));
         await client.org(ORG_ID).targets({ is_private: true, exclude_empty: true });
         const url = calledUrl();
+
         expect(url).toContain('is_private=true');
         expect(url).toContain('exclude_empty=true');
       });
@@ -461,6 +474,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/targets/{target_id}', async () => {
         mockOk(singleOf(mockTarget));
         const response = await client.org(ORG_ID).target('target-uuid-001');
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/targets/target-uuid-001`);
         expect(response.data.id).toBe('target-uuid-001');
       });
@@ -476,6 +490,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/memberships', async () => {
         mockOk(collectionOf(mockOrgMembership));
         const result = await client.org(ORG_ID).memberships();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/memberships`);
         expect(result.data).toHaveLength(1);
       });
@@ -491,6 +506,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/orgs/{id}/audit_logs/search', async () => {
         mockOk(singleOf({ items: [mockAuditLog] }));
         const result = await client.org(ORG_ID).auditLogs();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/audit_logs/search`);
         expect(result.data.items).toHaveLength(1);
       });
@@ -502,6 +518,7 @@ describe('SnykClient', () => {
           user_id: 'user-uuid',
         });
         const url = new URL(calledUrl());
+
         expect(url.searchParams.getAll('events')).toEqual(['org.user.add', 'org.user.remove']);
         expect(url.searchParams.get('user_id')).toBe('user-uuid');
       });
@@ -509,12 +526,15 @@ describe('SnykClient', () => {
 
     describe('openSourceSettings()', () => {
       it('gets Open Source settings for the organization', async () => {
-        mockOk(singleOf({
-          type: 'opensource_settings',
-          id: ORG_ID,
-          attributes: { reachability: { enabled: true } },
-        }));
+        mockOk(
+          singleOf({
+            type: 'opensource_settings',
+            id: ORG_ID,
+            attributes: { reachability: { enabled: true } },
+          }),
+        );
         const response = await client.org(ORG_ID).openSourceSettings();
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/settings/opensource`);
         expect(response.data.attributes.reachability?.enabled).toBe(true);
       });
@@ -527,6 +547,7 @@ describe('SnykClient', () => {
       it('calls issues() on the package', async () => {
         mockOk(collectionOf(mockIssue));
         const result = await client.org(ORG_ID).package(RAW_PURL).issues({ offset: 20, limit: 10 });
+
         expect(calledUrl()).toContain(`/orgs/${ORG_ID}/packages/${PURL}/issues`);
         expect(calledUrl()).toContain('offset=20');
         expect(result.data).toHaveLength(1);
@@ -546,6 +567,7 @@ describe('SnykClient', () => {
     it('calls GET /rest/groups with version param', async () => {
       mockOk(collectionOf(mockGroup));
       const result = await client.groups();
+
       expect(calledUrl()).toContain(`${BASE}/groups`);
       expect(calledUrl()).toContain(`version=${VERSION}`);
       expect(result.data).toHaveLength(1);
@@ -555,6 +577,7 @@ describe('SnykClient', () => {
       mockOk(collectionOf(mockGroup));
       await client.groups({ limit: 10 });
       const url = calledUrl();
+
       expect(url).toContain('limit=10');
     });
   });
@@ -565,6 +588,7 @@ describe('SnykClient', () => {
     it('awaits directly to get the group', async () => {
       mockOk(singleOf(mockGroup));
       const response = await client.group(GROUP_ID);
+
       expect(calledUrl()).toContain(`${BASE}/groups/${GROUP_ID}`);
       expect(response.data.id).toBe(GROUP_ID);
     });
@@ -573,6 +597,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/groups/{id}/orgs', async () => {
         mockOk(collectionOf(mockOrg));
         const result = await client.group(GROUP_ID).orgs();
+
         expect(calledUrl()).toContain(`/groups/${GROUP_ID}/orgs`);
         expect(result.data).toHaveLength(1);
       });
@@ -588,12 +613,14 @@ describe('SnykClient', () => {
       it('lists and gets group issues', async () => {
         mockOk(collectionOf(mockIssue));
         const list = await client.group(GROUP_ID).issues({ status: ['open'] });
+
         expect(calledUrl()).toContain(`/groups/${GROUP_ID}/issues`);
         expect(list.data).toHaveLength(1);
 
         fetchMock.mockClear();
         mockOk(singleOf(mockIssue));
         const issue = await client.group(GROUP_ID).issue('issue-uuid-aaa');
+
         expect(calledUrl()).toContain(`/groups/${GROUP_ID}/issues/issue-uuid-aaa`);
         expect(issue.data.id).toBe('issue-uuid-aaa');
       });
@@ -605,6 +632,7 @@ describe('SnykClient', () => {
         const result = await client.group(GROUP_ID).memberships({
           include_group_membership_count: true,
         });
+
         expect(calledUrl()).toContain(`/groups/${GROUP_ID}/memberships`);
         expect(calledUrl()).toContain('include_group_membership_count=true');
         expect(result.data).toHaveLength(1);
@@ -615,6 +643,7 @@ describe('SnykClient', () => {
       it('calls GET /rest/groups/{id}/audit_logs/search', async () => {
         mockOk(singleOf({ items: [mockAuditLog] }));
         const result = await client.group(GROUP_ID).auditLogs();
+
         expect(calledUrl()).toContain(`/groups/${GROUP_ID}/audit_logs/search`);
         expect(result.data.items).toHaveLength(1);
       });
@@ -626,6 +655,7 @@ describe('SnykClient', () => {
           to: '2023-12-31T23:59:59.000Z',
         });
         const url = calledUrl();
+
         expect(url).toContain('from=');
         expect(url).toContain('to=');
       });

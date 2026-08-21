@@ -1,7 +1,11 @@
-import { Security } from './security/Security';
+import type { SnykCollectionResponse } from './domain/SnykCollectionResponse';
+import type { SnykGroup } from './domain/SnykGroup';
+import type { SnykGroupsParams } from './domain/SnykGroupsParams';
+import type { SnykOrg } from './domain/SnykOrg';
+import type { SnykOrgsParams } from './domain/SnykOrgsParams';
 import { SnykApiError } from './errors/SnykApiError';
-import { OrgResource } from './resources/OrgResource';
 import { GroupResource } from './resources/GroupResource';
+import { OrgResource } from './resources/OrgResource';
 import type { RequestFn } from './resources/RequestFn';
 import type {
   QueryParams,
@@ -9,11 +13,7 @@ import type {
   RequestOptions,
   SnykHttpMethod,
 } from './resources/RequestOptions';
-import type { SnykOrg } from './domain/SnykOrg';
-import type { SnykGroup } from './domain/SnykGroup';
-import type { SnykCollectionResponse } from './domain/SnykCollectionResponse';
-import type { SnykOrgsParams } from './domain/SnykOrgsParams';
-import type { SnykGroupsParams } from './domain/SnykGroupsParams';
+import { Security } from './security/Security';
 
 /**
  * Payload emitted on every HTTP request made by {@link SnykClient}.
@@ -106,7 +106,10 @@ export class SnykClient {
   private readonly security: Security;
   private readonly apiPath: string;
   private readonly version: string;
-  private readonly listeners: Map<keyof SnykClientEvents, SnykClientEvents[keyof SnykClientEvents][]> = new Map();
+  private readonly listeners: Map<
+    keyof SnykClientEvents,
+    SnykClientEvents[keyof SnykClientEvents][]
+  > = new Map();
 
   /**
    * @param options - Connection and authentication options
@@ -136,8 +139,10 @@ export class SnykClient {
    */
   on<K extends keyof SnykClientEvents>(event: K, callback: SnykClientEvents[K]): this {
     const callbacks = this.listeners.get(event) ?? [];
+
     callbacks.push(callback);
     this.listeners.set(event, callbacks);
+
     return this;
   }
 
@@ -146,6 +151,7 @@ export class SnykClient {
     payload: Parameters<SnykClientEvents[K]>[0],
   ): void {
     const callbacks = this.listeners.get(event) ?? [];
+
     for (const cb of callbacks) {
       (cb as (p: typeof payload) => void)(payload);
     }
@@ -166,22 +172,24 @@ export class SnykClient {
     const url = buildUrl(base, allParams);
     const method = options.method ?? 'GET';
     const startedAt = new Date();
+
     let statusCode: number | undefined;
+
     try {
       const response = await fetch(url, {
         method,
         headers: this.security.getHeaders(options.accept),
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
       });
+
       statusCode = response.status;
+
       if (!response.ok) {
-        throw new SnykApiError(
-          response.status,
-          response.statusText,
-          await readErrorBody(response),
-        );
+        throw new SnykApiError(response.status, response.statusText, await readErrorBody(response));
       }
+
       const data = await readResponse<T>(response, options.responseType);
+
       this.emit('request', {
         url,
         method,
@@ -190,9 +198,11 @@ export class SnykClient {
         durationMs: Date.now() - startedAt.getTime(),
         statusCode,
       });
+
       return data;
     } catch (err) {
       const finishedAt = new Date();
+
       this.emit('request', {
         url,
         method,
@@ -202,6 +212,7 @@ export class SnykClient {
         statusCode,
         error: err instanceof Error ? err : new Error(String(err)),
       });
+
       throw err;
     }
   }
@@ -223,10 +234,7 @@ export class SnykClient {
    * ```
    */
   async orgs(params?: SnykOrgsParams): Promise<SnykCollectionResponse<SnykOrg>> {
-    return this.request<SnykCollectionResponse<SnykOrg>>(
-      '/orgs',
-      params as unknown as QueryParams,
-    );
+    return this.request<SnykCollectionResponse<SnykOrg>>('/orgs', params as unknown as QueryParams);
   }
 
   /**
@@ -251,6 +259,7 @@ export class SnykClient {
       params?: QueryParams,
       options?: RequestOptions,
     ) => this.request<T>(path, params, options);
+
     return new OrgResource(requestFn, orgId);
   }
 
@@ -299,6 +308,7 @@ export class SnykClient {
       params?: QueryParams,
       options?: RequestOptions,
     ) => this.request<T>(path, params, options);
+
     return new GroupResource(requestFn, groupId);
   }
 }
@@ -308,22 +318,38 @@ export class SnykClient {
  * @internal
  */
 function buildUrl(base: string, params?: QueryParams): string {
-  if (!params) return base;
+  if (!params) {
+    return base;
+  }
+
   const search = new URLSearchParams();
+
   for (const [key, value] of Object.entries(params)) {
     appendQueryValue(search, key, value);
   }
+
   const query = search.toString();
-  if (!query) return base;
+
+  if (!query) {
+    return base;
+  }
+
   return `${base}?${query}`;
 }
 
 function appendQueryValue(search: URLSearchParams, key: string, value: QueryValue): void {
-  if (value === undefined) return;
-  if (Array.isArray(value)) {
-    for (const item of value) search.append(key, String(item));
+  if (value === undefined) {
     return;
   }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      search.append(key, String(item));
+    }
+
+    return;
+  }
+
   search.append(key, String(value));
 }
 
@@ -331,9 +357,15 @@ async function readResponse<T>(
   response: Response,
   responseType: RequestOptions['responseType'] = 'json',
 ): Promise<T> {
-  if (responseType === 'void' || response.status === 204) return undefined as T;
-  if (responseType === 'text') return await response.text() as T;
-  return await response.json() as T;
+  if (responseType === 'void' || response.status === 204) {
+    return undefined as T;
+  }
+
+  if (responseType === 'text') {
+    return (await response.text()) as T;
+  }
+
+  return (await response.json()) as T;
 }
 
 async function readErrorBody(response: Response): Promise<unknown> {

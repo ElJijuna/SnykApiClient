@@ -1,23 +1,23 @@
-import type { RequestFn } from './RequestFn';
-import type { SnykOrg } from '../domain/SnykOrg';
-import type { SnykProject } from '../domain/SnykProject';
-import type { SnykTarget } from '../domain/SnykTarget';
-import type { SnykIssue } from '../domain/SnykIssue';
 import type { SnykAuditLogSearch } from '../domain/SnykAuditLog';
-import type { SnykResponse } from '../domain/SnykResponse';
-import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
-import type { SnykProjectsParams } from '../domain/SnykProjectsParams';
-import type { SnykTargetsParams } from '../domain/SnykTargetsParams';
-import type { SnykIssuesParams } from '../domain/SnykIssuesParams';
 import type { SnykAuditLogsParams } from '../domain/SnykAuditLogsParams';
+import type { SnykCollectionResponse } from '../domain/SnykCollectionResponse';
+import type { SnykIssue } from '../domain/SnykIssue';
 import type { SnykIssueParams } from '../domain/SnykIssueParams';
-import type { SnykOrgParams } from '../domain/SnykOrgParams';
-import type { SnykOpenSourceSettings } from '../domain/SnykOpenSourceSettings';
-import type { SnykMembershipsParams } from '../domain/SnykMembershipsParams';
+import type { SnykIssuesParams } from '../domain/SnykIssuesParams';
 import type { SnykOrgMembership } from '../domain/SnykMembership';
-import type { QueryParams } from './RequestOptions';
-import { ProjectResource } from './ProjectResource';
+import type { SnykMembershipsParams } from '../domain/SnykMembershipsParams';
+import type { SnykOpenSourceSettings } from '../domain/SnykOpenSourceSettings';
+import type { SnykOrg } from '../domain/SnykOrg';
+import type { SnykOrgParams } from '../domain/SnykOrgParams';
+import type { SnykProject } from '../domain/SnykProject';
+import type { SnykProjectsParams } from '../domain/SnykProjectsParams';
+import type { SnykResponse } from '../domain/SnykResponse';
+import type { SnykTarget } from '../domain/SnykTarget';
+import type { SnykTargetsParams } from '../domain/SnykTargetsParams';
 import { PackageResource } from './PackageResource';
+import { ProjectResource } from './ProjectResource';
+import type { RequestFn } from './RequestFn';
+import type { QueryParams } from './RequestOptions';
 
 /**
  * Represents a Snyk organization resource with chainable async methods.
@@ -88,10 +88,7 @@ export class OrgResource implements PromiseLike<SnykResponse<SnykOrg>> {
    * @returns A JSON:API response containing the organization resource
    */
   async get(params?: SnykOrgParams): Promise<SnykResponse<SnykOrg>> {
-    return this.request<SnykResponse<SnykOrg>>(
-      this.basePath,
-      params as unknown as QueryParams,
-    );
+    return this.request<SnykResponse<SnykOrg>>(this.basePath, params as unknown as QueryParams);
   }
 
   // ─── Projects ──────────────────────────────────────────────────────────────
