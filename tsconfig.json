@@ -1,19 +1,16 @@
 {
+  "extends": "super-configs/tsconfig/node",
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2020", "DOM"],
-    "strict": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "outDir": "dist",
     "rootDir": "src",
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true
+    "outDir": "dist",
+    "declarationMap": true,
+    "ignoreDeprecations": "6.0",
+    "isolatedModules": true,
+    "sourceMap": true,
+    "lib": ["ES2020", "DOM"]
   },
-  "include": ["src"],
-  "exclude": ["node_modules", "dist", "tests"]
+  "include": ["src/**/*.ts"]
 }

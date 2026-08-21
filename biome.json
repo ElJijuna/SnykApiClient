@@ -1,0 +1,23 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.9/schema.json",
+  "extends": ["super-configs/biome"],
+  "files": {
+    "includes": ["!dist", "!docs", "!coverage", "!node_modules", "!package-lock.json"]
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/resources/GroupResource.ts",
+        "src/resources/OrgResource.ts",
+        "src/resources/ProjectResource.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noThenProperty": "off"
+          }
+        }
+      }
+    }
+  ]
+}
